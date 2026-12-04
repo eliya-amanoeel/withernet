@@ -1,6 +1,6 @@
 # Enclosure
 
-A two-part, snap-fit PETG case for one dongle: the WT32-ETH01 and a 2-wire panel-mount USB-C
+A two-part, snap-fit PETG case for one dongle, with a lid per dongle (Nibe, Checkwatt): the WT32-ETH01 and a 2-wire panel-mount USB-C
 socket. Screws aren't needed: the lid clips on and the socket snaps into the wall. The flat base
 takes double-sided tape.
 
@@ -9,7 +9,7 @@ takes double-sided tape.
 | | |
 |---|---|
 | Outside | 35.7 × 62.7 × 22.65 mm closed (base 20.65 + lid 2.0); the socket flange sticks out 2 mm at the jack end |
-| Parts | `base` (tray) and `lid` |
+| Parts | `base` (tray, the same for both), `lid-nibe` / `lid-checkwatt`, each with its label inlay |
 | Material | PETG for the real part, PLA for test fits |
 
 ## Design choices
@@ -39,8 +39,12 @@ takes double-sided tape.
   (`jack_rim_side`, `jack_rim_end`, `jack_slot_depth`, `jack_slot_widen`).
 - **Lid snap.** A 1.2 mm skirt with a 45° ridge clicks into V-grooves in the walls. The skirt stays
   clear of the socket, the jack and the Dupont housings on the right row.
-- **Label.** "withernet", engraved 0.6 mm deep, Verdana regular, letters 8 mm tall, 1 mm extra gap
-  between letters. Arial was tried first: its pointed "w" left walls under 0.8 mm.
+- **Label, in a second colour.** "withernet" (letters 8 mm tall) with the dongle's name under it
+  (5.5 mm), Verdana regular, 1 mm extra gap between letters. The label is its own part
+  (`label-nibe` / `label-checkwatt`), 0.6 mm thick (3 layers), filling a pocket in the lid so the
+  top is flat: no groove, just another filament. Arial was tried first (its pointed "w" left
+  walls under 0.8 mm), and Verdana Bold for the inlay (thicker strokes, but thinner lid walls
+  between them: no better).
 - Nothing is in front of the antenna except the lid and the antenna-end wall. Keep the dongle out of
   metal cabinets, as before.
 
@@ -55,7 +59,8 @@ takes double-sided tape.
 All measured values are named constants in `enclosure.py`, each with where it came from.
 Adjustable ones are `model.param(...)`: wall, end wall (2.4, the socket's panel), lid thickness and
 clearance, snap depth, board/jack/socket clearances, pin slot width, space under the board,
-label size/depth/tracking, wire OD and bend radius, corner radius.
+label size/depth/tracking, name size and line gap, jack pocket rims, wire OD and bend radius,
+corner radius.
 
 ## Print settings (Bambu Lab X1C)
 
@@ -65,9 +70,14 @@ label size/depth/tracking, wire OD and bend radius, corner radius.
 | Supports | **off** (see the print check) | **off** |
 | Plate | textured PEI | textured PEI |
 
-0.4 mm nozzle, 0.2 mm layers, PETG. Three walls; 15–20 % infill. Turn on elephant-foot
-compensation (about 0.1–0.15 mm): the lid prints label-down, and the narrowest engraved strokes are
-0.66 mm wide. `export/withernet-base-and-lid.3mf` has both parts on one plate.
+0.4 mm nozzle, 0.2 mm layers, PETG. Three walls; 15–20 % infill. `export/withernet-nibe.3mf` and
+`export/withernet-checkwatt.3mf` each hold one dongle's base, lid and label on one plate.
+
+**Label colour (AMS):** the lid and its label are two objects in the 3MF, in place. When Bambu
+Studio asks whether to load them as one object with several parts, say **yes**, then give the
+`label-…` part the second filament. The label is the first 3 layers (the lid prints face down),
+so the colour change happens only there. Keep elephant-foot compensation low (0–0.1 mm): it
+shrinks the first layer, and the narrowest label strokes are about 0.5 mm.
 
 ## Print check results
 
@@ -77,32 +87,35 @@ compensation (about 0.1–0.15 mm): the lid prints label-down, and the narrowest
 |---|---|---|
 | base (model) | **OK**, 2 warnings | The 2 warnings are the jack pocket's 0.4 mm front slot (gap guideline 0.762 mm), kept as designed. No overhang under 45°. The only flat downward face is the top of the USB-C opening, a 4.3 mm bridge. The check's "support ~139 mm³" is its column-fill estimate under that bridge. |
 | base (3MF mesh) | OK, 2 warnings | The same 0.4 mm slot, and the mesh reads the same opening top as a 5.2 mm bridge (5 mm guideline). PETG bridges it; making it steeper would cut the opening through the wall top. |
-| lid (model) | **OK**, 9 warnings | 6 × engraved strokes 0.66–0.74 mm wide (guideline 0.762), 3 × sharp letter tips. Thinnest wall 0.92 mm. No overhang under 45°; the "support ~67 mm³" is the letter floors, bridges of 1.3 mm at most. |
-| lid (3MF mesh), plate | OK | the same warnings |
+| lid + label (model) | **FAILED on the label only**: nibe 28 errors, checkwatt 65 | Every error is a wall under 0.8 mm (thinnest 0.45 mm), and every flagged face lies within the label's 0.6 mm (checked face by face): thin letter strokes, and the lid's slivers between letters. Accepted (choice 1, 2026-12-04): the X1C prints these as single lines in the first layers, and 0.8 mm is the check tool's own floor, not a published rule. The rest of the lid passes; no overhang under 45°, no support. |
+| lid (3MF mesh), plates | FAILED, same cause | The mesh check also reports about 85 mm² of overhang and a 0 mm wall: lid and label are separate touching shells there, so it sees the pocket's ceiling (resting on the label) as an overhang. The exact model shows 0 mm². |
 
-No supports are needed by the overhang rule on either part: 0 mm² under 45°. The only flat
-downward faces are the bridges listed above.
+No supports are needed: the overhang rule finds 0 mm² under 45° on the base and on the lid with
+its label. The only flat downward face is the bridge on the base listed above.
 
 **Fit** (`cad model interference`, `cad run check_fit.py`): the only overlaps are 8 inside the
 vendor's WT32 model (header pins, jack pins, parts sunk into its PCB, and the misplaced 1206).
 Leads: 1.14 mm apart, 0.6 mm above the floor, 0.88 mm from the other lead's joint, 1.04 mm from
 the pin tails.
 
-**Exported volumes match the model**: base 11,468 mm³ (model, STEP; 3MF mesh 11,466), lid 4,610 mm³
-(model, STEP, 3MF), plate 3MF 16,076 = both.
+**Exported volumes match the model**: base 11,468 mm³ (model, STEP; 3MF mesh 11,466); each lid
+with its label 4,678 mm³ (model, STEP, 3MF); each plate 3MF 16,144 = base + lid + label.
 
 ## Files
 
 ```text
 enclosure.py              the parametric model (docstring: models, ids, check commands)
 check_fit.py              lead clearances and bend radius
-export/base.step  .3mf    base, print orientation
-export/lid.step   .3mf    lid, print orientation
-export/withernet-base-and-lid.3mf   both parts on one plate
+export/base.step  .3mf    base, print orientation (same for both dongles)
+export/lid-nibe.step  .3mf       Nibe lid + label inlay, print orientation
+export/lid-checkwatt.step  .3mf  Checkwatt lid + label inlay, print orientation
+export/withernet-nibe.3mf        base + Nibe lid + label on one plate
+export/withernet-checkwatt.3mf   base + Checkwatt lid + label on one plate
 usb_cutout_test.py        test plate for the USB-C opening (8 sizes)
 export/usb-cutout-test.step  .3mf
 export/withernet-assembly.step   case, board, socket, leads, joints, LEDs, each named
 renders/closed.png  open.png  port-side.png  layout-left.png  usb-cutout-test.png
+renders/lid-nibe.png  lid-checkwatt.png   lids from below, as printed
 vendor/                   vendor files (the .xbf conversions are git-ignored)
 ```
 
@@ -137,6 +150,7 @@ The print and fit checks are listed in the docstring of `enclosure.py`.
 3. **Wire OD.** The model assumes 1.4 mm (from the drawing's exit holes). Measure it; if it's
    thicker, set `wire_od` and check `check_fit.py` again.
 4. **LED window.** Is the POWER LED visible from above? Its position came from a photo.
-5. **Lid.** Snap force (`snap_depth`), and does it hold the board without rattle?
+5. **Lid.** Snap force (`snap_depth`), and does it hold the board without rattle? Is the
+   label crisp in its second colour, with no letters missing?
 6. **Dupont jumpers** slide through both slots onto the pins, including the `IO0`→`GND` jumper.
 7. **Before powering up:** check that 5V and GND aren't swapped. The board has no reverse-polarity protection.

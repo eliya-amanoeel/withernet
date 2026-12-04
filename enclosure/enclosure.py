@@ -7,18 +7,23 @@ Models (run `cad run enclosure.py` from this folder; each prints its id):
                  -> export/withernet-assembly.step
     base         the tray, in print orientation (floor on the plate)
                  -> export/base.step, export/base.3mf
-    lid          the snap-on lid, in print orientation (top face on the plate)
-                 -> export/lid.step, export/lid.3mf
-    plate        base and lid side by side on one 256 x 256 plate
-                 -> export/withernet-base-and-lid.3mf
+    lid_nibe     the snap-on lid and its label inlay ("withernet" / "nibe"), in print
+                 orientation (top face on the plate)
+                 -> export/lid-nibe.step, export/lid-nibe.3mf
+    lid_checkwatt  the same with "checkwatt"
+                 -> export/lid-checkwatt.step, export/lid-checkwatt.3mf
+    plate_nibe   base + Nibe lid + label on one 256 x 256 plate -> export/withernet-nibe.3mf
+    plate_checkwatt  the same for the Checkwatt -> export/withernet-checkwatt.3mf
 
 Ids are stable (uuid5 of this file's path and the function name), on this computer:
 
     layout    ef9e8faa-8420-551f-ac71-6e16e61253c8
     assembly  e3c70ca8-5ef2-515b-a44f-b1d4a19a2a70
     base      bbb791b0-e828-5362-9904-7cd4fe945df9
-    lid       d24ba46f-177b-5734-b4c9-8278cd8b86bd
-    plate     9ddcddba-9e38-51af-9ada-541f68f49070
+    lid_nibe         76877a2b-9fcf-5bd7-af45-f3cd0bded34d
+    lid_checkwatt    72b9b2dc-759b-5af8-9fdf-f0ea882a959e
+    plate_nibe       ff59056b-04fc-5d88-9793-971bd10a4654
+    plate_checkwatt  c2316ecb-efff-548c-841a-9b19554e45ae
 
 Checks:
 
@@ -26,8 +31,8 @@ Checks:
     cad run check_fit.py                       # lead clearances and bend radius
     cad model dfm "<base id>" --process printing --technology fdm --material petg \
         --build-volume 256x256x256 --nozzle 0.4 --layer-height 0.2
-    cad model dfm "<lid id>"   (same options)
-    cad threemf dfm export/withernet-base-and-lid.3mf  (same options; the mesh as the slicer gets it)
+    cad model dfm "<lid_nibe id>"   (same options; errors expected in the label layers only)
+    cad threemf dfm export/withernet-nibe.3mf  (same options; the mesh as the slicer gets it)
 
 Frame: the WT32-ETH01 STEP's own axes, kept for the assembly. PCB bottom at z = 0,
 antenna end towards +Y, RJ-45 mouth facing -Y, component side up (+Z). Seen from the top
@@ -60,10 +65,14 @@ JACK_SLOT_DEPTH = model.param("jack_slot_depth", 0.4, min=0.0, max=2.0)  # front
 JACK_SLOT_WIDEN = model.param("jack_slot_widen", 0.25, min=0.0, max=0.9)  # slot wider than pocket, per side
 PIN_SLOT = model.param("pin_slot_width", 2.9, min=2.6, max=3.4)    # Dupont housing 2.54 + clearance
 UNDER = model.param("under_board", 3.5, min=2.5, max=6.0)          # floor to PCB bottom (leads, joints)
-FONT = "Verdana"                # regular weight; Arial's pointed "w" leaves sub-0.8 mm walls
+FONT = "Verdana"                # Arial's pointed "w" leaves sub-0.8 mm walls
+FONT_STYLE = bd.FontStyle.REGULAR  # bold tried for the inlay: thicker strokes, thinner gaps; no better
 TEXT_SIZE = model.param("label_size", 8.0, min=6.0, max=10.0)
-TEXT_DEPTH = model.param("label_depth", 0.6, min=0.4, max=1.0)
+TEXT_DEPTH = model.param("label_depth", 0.6, min=0.4, max=1.0)   # inlay thickness (3 layers)
 TEXT_TRACK = model.param("label_tracking", 1.0, min=0.0, max=2.0)  # extra gap between letters
+SUB_SIZE = model.param("sublabel_size", 5.5, min=4.0, max=8.0)     # dongle name under "withernet"
+LINE_GAP = model.param("label_line_gap", 1.0, min=0.8, max=4.0)    # between the two lines
+DONGLES = ("nibe", "checkwatt")                                  # one lid per dongle, its name engraved
 WIRE_OD = model.param("wire_od", 1.4, min=1.0, max=2.2)            # socket leads, from the drawing's exit holes
 BEND_R = model.param("wire_bend_radius", 3.0, min=1.5, max=6.0)    # centreline radius of every lead bend
 FILLET = model.param("corner_radius", 2.0, min=0.5, max=4.0)
@@ -332,21 +341,28 @@ def _skirt_segments():
     ]
 
 
-def _label():
-    """'withernet', regular weight, letters spaced out, reading from the jack end.
+def _line(text, height):
+    """One line, regular weight, letters spaced out, centred on the origin.
 
-    TEXT_SIZE is the height of the tallest letters (h, t), not the font size."""
-    probe = bd.Text("h", font_size=10, font=FONT).bounding_box().size.Y
-    font_size = 10 * TEXT_SIZE / probe
+    height is the height of the tallest letters (h, t, b, k), not the font size."""
+    probe = bd.Text("h", font_size=10, font=FONT, font_style=FONT_STYLE).bounding_box().size.Y
+    font_size = 10 * height / probe
     sk = None
     x = 0.0
-    for ch in "withernet":
-        t = bd.Text(ch, font_size=font_size, font=FONT, align=(bd.Align.MIN, bd.Align.NONE))
+    for ch in text:
+        t = bd.Text(ch, font_size=font_size, font=FONT, font_style=FONT_STYLE, align=(bd.Align.MIN, bd.Align.NONE))
         sk = bd.Pos(x, 0) * t if sk is None else sk + bd.Pos(x, 0) * t
         x += t.bounding_box().max.X + TEXT_TRACK
     bb = sk.bounding_box()
-    sk = bd.Pos(-(bb.min.X + bb.max.X) / 2, -(bb.min.Y + bb.max.Y) / 2) * sk
-    return sk
+    return bd.Pos(-(bb.min.X + bb.max.X) / 2, -(bb.min.Y + bb.max.Y) / 2) * sk
+
+
+def _label(dongle):
+    """'withernet' with the dongle's name in smaller letters under it, reading from the jack end."""
+    block = TEXT_SIZE + LINE_GAP + SUB_SIZE
+    top = bd.Pos(0, block / 2 - TEXT_SIZE / 2) * _line("withernet", TEXT_SIZE)
+    under = bd.Pos(0, -block / 2 + SUB_SIZE / 2) * _line(dongle, SUB_SIZE)
+    return top + under
 
 
 LABEL_CX = (LED_WIN[1] + ROW_X[1] - PIN_SLOT / 2) / 2
@@ -354,7 +370,14 @@ LABEL_CY = -6.0
 
 
 @memo
-def lid_part():
+def label_part(dongle):
+    """'withernet' and the dongle's name as a separate body, flush with the lid top."""
+    label = bd.Pos(LABEL_CX, LABEL_CY, LID_TOP) * bd.Rot(0, 0, 90) * _label(dongle)
+    return named(bd.extrude(label, amount=-TEXT_DEPTH), f"label-{dongle}", "white")
+
+
+@memo
+def lid_part(dongle):
     plate = _rounded_block(OUT_X, OUT_Y, (TOP_Z, LID_TOP))
     plate = bd.chamfer(plate.edges().group_by(bd.Axis.Z)[-1], 0.6)
 
@@ -363,9 +386,8 @@ def lid_part():
         plate -= box(x - PIN_SLOT / 2, x + PIN_SLOT / 2, SLOT_Y[1], SLOT_Y[0], TOP_Z - 1, LID_TOP + 1)
     # Window over the RXD0 / TXD0 / POWER LEDs.
     plate -= box(LED_WIN[0], LED_WIN[1], LED_WIN[2], LED_WIN[3], TOP_Z - 1, LID_TOP + 1)
-    # Engraved label.
-    label = bd.Pos(LABEL_CX, LABEL_CY, LID_TOP) * bd.Rot(0, 0, 90) * _label()
-    plate -= bd.extrude(label, amount=-TEXT_DEPTH)
+    # Pocket for the label inlay (label_part fills it flush, printed in another filament).
+    plate -= label_part(dongle)
 
     # Skirt segments with snap ridges.
     for (x0, x1, y0, y1, side) in _skirt_segments():
@@ -382,7 +404,7 @@ def lid_part():
     plate += box(-11.6, -9.0, 18.0, 21.0, PCB_T + 0.1, TOP_Z)
     plate += box(9.8, 12.8, 18.0, 21.0, PCB_T + 0.1, TOP_Z)
     plate += box(-5.0, 6.0, RJ_Y[1] + 0.2, RJ_Y[1] + 1.4, 12.0, TOP_Z)
-    return named(plate, "case-lid", "#9fc5d6")
+    return named(plate, f"case-lid-{dongle}", "#9fc5d6")
 
 
 # --------------------------------------------------------------------------------------
@@ -399,16 +421,20 @@ def layout():
 
 @step("export/withernet-assembly.step")
 def assembly():
-    return bd.Compound(children=[base_part(), lid_part(), *_contents()], label="withernet")
+    # Shown with the Nibe lid; the Checkwatt lid differs only in its engraving.
+    return bd.Compound(children=[base_part(), lid_part("nibe"), label_part("nibe"), *_contents()],
+                       label="withernet")
 
 
 def _base_print():
     return bd.Pos(0, 0, -OUT_Z[0]) * base_part()
 
 
-def _lid_print():
-    # Upside down: the engraved top face on the textured plate.
-    return bd.Pos(0, 0, LID_TOP) * bd.Rot(180, 0, 0) * lid_part()
+def _lid_print(dongle):
+    """Lid and its label inlay, upside down: the top face (with the label) on the plate."""
+    flip = bd.Pos(0, 0, LID_TOP) * bd.Rot(180, 0, 0)
+    return [named(flip * lid_part(dongle), f"case-lid-{dongle}", "#9fc5d6"),
+            named(flip * label_part(dongle), f"label-{dongle}", "white")]
 
 
 @step("export/base.step")
@@ -417,22 +443,39 @@ def base():
     return named(_base_print(), "case-base", "#2f6f8f")
 
 
-@step("export/lid.step")
-@threemf("export/lid.3mf")
-def lid():
-    return named(_lid_print(), "case-lid", "#9fc5d6")
+@step("export/lid-nibe.step")
+@threemf("export/lid-nibe.3mf")
+def lid_nibe():
+    return bd.Compound(children=_lid_print("nibe"), label="lid-nibe")
 
 
-@threemf("export/withernet-base-and-lid.3mf")
-def plate():
-    b = bd.Pos(-25, 0, 0) * _base_print()
-    l = bd.Pos(25, 0, 0) * _lid_print()
-    return bd.Compound(children=[named(b, "case-base"), named(l, "case-lid")], label="plate")
+@step("export/lid-checkwatt.step")
+@threemf("export/lid-checkwatt.3mf")
+def lid_checkwatt():
+    return bd.Compound(children=_lid_print("checkwatt"), label="lid-checkwatt")
+
+
+def _plate(dongle):
+    b = named(bd.Pos(-25, 0, 0) * _base_print(), "case-base", "#2f6f8f")
+    lid, label = (named(bd.Pos(25, 0, 0) * part, part.label, part.color) for part in _lid_print(dongle))
+    return bd.Compound(children=[b, lid, label], label=f"withernet-{dongle}")
+
+
+@threemf("export/withernet-nibe.3mf")
+def plate_nibe():
+    return _plate("nibe")
+
+
+@threemf("export/withernet-checkwatt.3mf")
+def plate_checkwatt():
+    return _plate("checkwatt")
 
 
 if __name__ == "__main__":
     layout()
     assembly()
     base()
-    lid()
-    plate()
+    lid_nibe()
+    lid_checkwatt()
+    plate_nibe()
+    plate_checkwatt()
