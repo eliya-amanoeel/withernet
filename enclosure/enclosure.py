@@ -10,7 +10,7 @@ Models (run `cad run enclosure.py` from this folder; each prints its id):
     lid          the snap-on lid, in print orientation (top face on the plate)
                  -> export/lid.step, export/lid.3mf
     plate        base and lid side by side on one 256 x 256 plate
-                 -> export/plate.3mf
+                 -> export/withernet-base-and-lid.3mf
 
 Ids are stable (uuid5 of this file's path and the function name), on this computer:
 
@@ -27,7 +27,7 @@ Checks:
     cad model dfm "<base id>" --process printing --technology fdm --material petg \
         --build-volume 256x256x256 --nozzle 0.4 --layer-height 0.2
     cad model dfm "<lid id>"   (same options)
-    cad threemf dfm export/plate.3mf  (same options; the mesh as the slicer gets it)
+    cad threemf dfm export/withernet-base-and-lid.3mf  (same options; the mesh as the slicer gets it)
 
 Frame: the WT32-ETH01 STEP's own axes, kept for the assembly. PCB bottom at z = 0,
 antenna end towards +Y, RJ-45 mouth facing -Y, component side up (+Z). Seen from the top
@@ -407,7 +407,7 @@ def lid():
     return named(_lid_print(), "case-lid", "#9fc5d6")
 
 
-@threemf("export/plate.3mf")
+@threemf("export/withernet-base-and-lid.3mf")
 def plate():
     b = bd.Pos(-25, 0, 0) * _base_print()
     l = bd.Pos(25, 0, 0) * _lid_print()

@@ -62,7 +62,7 @@ label size/depth/tracking, wire OD and bend radius, corner radius.
 
 0.4 mm nozzle, 0.2 mm layers, PETG. Three walls; 15–20 % infill. Turn on elephant-foot
 compensation (about 0.1–0.15 mm): the lid prints label-down, and the narrowest engraved strokes are
-0.66 mm wide. `export/plate.3mf` has both parts on one plate.
+0.66 mm wide. `export/withernet-base-and-lid.3mf` has both parts on one plate.
 
 ## Print check results
 
@@ -93,7 +93,7 @@ enclosure.py              the parametric model (docstring: models, ids, check co
 check_fit.py              lead clearances and bend radius
 export/base.step  .3mf    base, print orientation
 export/lid.step   .3mf    lid, print orientation
-export/plate.3mf          both parts on one plate
+export/withernet-base-and-lid.3mf   both parts on one plate
 export/withernet-assembly.step   case, board, socket, leads, joints, LEDs, each named
 renders/closed.png  open.png  port-side.png  layout-left.png
 vendor/                   vendor files (the .xbf conversions are git-ignored)
