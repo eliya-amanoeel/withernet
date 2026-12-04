@@ -6,8 +6,8 @@ _Last updated: 2026-12-04, on the PC (enclosure)._
 
 - **Both dongles are live** (since 2026-11-02): Nibe and Checkwatt show up in the Deco
   app, and the Powerline adapters are gone.
-- **Installed:** both run `b2b5894` (signed firmware, open `/status.json`, since
-  2026-11-25). Nibe `192.168.68.2`, Checkwatt `192.168.68.3`. Status page
+- **Installed:** both run `ba64367` (signed firmware, open `/status.json`, status page
+  facelift and favicon; built 2026-11-25, confirmed from `/status.json` on 2026-12-04). Nibe `192.168.68.2`, Checkwatt `192.168.68.3`. Status page
   `http://<ip>/`, login `admin` with each dongle's own password (`ADMIN_PASS_NIBE` /
   `ADMIN_PASS_CHECKWATT` in `firmware/bridge/main/secrets.h`); `/status.json` needs no
   login. Updates over Wi-Fi only, and they must be signed:
@@ -19,7 +19,8 @@ _Last updated: 2026-12-04, on the PC (enclosure)._
   See [README](README.md#how-it-works-mac-cloning).
 - **Network:** fibre → master Deco XE75 (router, 3 units in mesh) → UniFi switch.
 - **One dongle per device:** the Nibe and Checkwatt are in different places. Nibe is
-  ~5 m from a Deco, Checkwatt ~3 m behind a wall. Both get about −47 dBm.
+  ~5 m from a Deco, Checkwatt ~3 m behind a wall. Both got about −47 dBm at install;
+  on 2026-12-04 Nibe −52 dBm, Checkwatt −50 dBm.
 - **Ruled out:** a Deco satellite or extra Deco unit at the devices (not an option for
   us), UniFi Device Bridge (needs UniFi APs), NAT routing (router wouldn't see the
   devices).
@@ -44,8 +45,10 @@ Still open:
   [enclosure/](enclosure/README.md), built on the PC with `cad` (build123d). Both cables at
   one end; header pins reachable through lid slots for flashing; LED window; double-sided
   tape. The power wiring changes to a 2-wire panel USB-C socket in the end wall, its leads
-  cut to ~20/28 mm and soldered to the **underside** of pin 12 (5V) and pin 11 (GND). Next:
-  a PLA test print, then work through
+  cut to ~20/28 mm and soldered to the **underside** of pin 12 (5V) and pin 11 (GND).
+  **Untested:** whether a USB-C charger powers that 2-wire socket at all (it needs 5.1 kΩ
+  CC resistors inside, see [hardware notes](docs/hardware-notes.md#power)). Next: try the
+  socket on a charger, then a PLA test print, then work through
   [Check on the first print](enclosure/README.md#check-on-the-first-print-pla).
 
 Next feature, if wanted: the [setup hotspot](#what-comes-after).
@@ -120,7 +123,8 @@ dongle is enough. Don't widen the hardening beyond that.
     `.10–.12` and `.20–.26` Proxmox VMs. `.20–.49` is the homelab's Proxmox range and
     the NAS firewall blocks it.
 - **Status page** `http://<mgmt ip>/` (Wi-Fi signal, learned MAC, link state, uptime,
-  firmware upload); `/status.json` is the same data for scripts. It needs no login
+  firmware upload): status rows with coloured dots, raw JSON folded away, follows the
+  system dark mode, and a tab icon per dongle (green Nibe, blue Checkwatt); `/status.json` is the same data for scripts. It needs no login
   (since 2026-11-25, HL-122). Home Assistant reads it every 60 s (since 2026-11-24), so
   keep its format.
 - Two OTA slots (`partitions.csv`). Changing the partition table needs a wired flash
@@ -130,7 +134,9 @@ dongle is enough. Don't widen the hardening beyond that.
 - **Known:** right after the link comes up, the device's first burst of traffic drops some
   Ethernet → Wi-Fi frames (127 in the first 30 s on the Mac, none after). Fine for the
   Nibe; tune only if it causes trouble.
-- No status LED: the WT32-ETH01 has only a power LED. Watch the serial log instead.
+- No status LED the firmware drives. The board has a POWER LED and two LEDs on UART0
+  (RXD0/TXD0, per the datasheet v1.4 photo) that light with serial traffic. Watch the
+  serial log for anything more.
 - No setup hotspot (future feature). If a dongle can't join Wi-Fi, it needs a wired flash.
 
 ## History
@@ -158,6 +164,10 @@ dongle is enough. Don't widen the hardening beyond that.
 - **2026-11-25: open `/status.json`** (HL-122). `b2b5894` went on the Checkwatt, then the
   Nibe. On both, `/status.json` answered without a login and `/` still gave `401`.
   HA switched over and HL-122 closed in the homelab, 2026-11-25.
+- **2026-11-25: status page facelift and favicon** (`e84c0c9`, `ba64367`). `ba64367` is on
+  both dongles (confirmed 2026-12-04). `/status.json` format unchanged.
+- **2026-12-04: enclosure designed** on the PC ([enclosure/](enclosure/README.md)): model,
+  fit and print checks, exports. Not printed yet.
 
 ## What comes after
 
@@ -171,10 +181,12 @@ dongle is enough. Don't widen the hardening beyond that.
   - The 2 min OTA rollback fires before the 5 min hotspot, so a bad update still rolls
     back first.
   - Delivered OTA; test on the Checkwatt first by setting a wrong password.
-- **Power:** see [hardware notes](docs/hardware-notes.md#power). Running: USB charger →
-  USB-C breakout → ESP `5V`/`GND`.
-- **Hardware:** nothing needed. Optional: 1 kΩ + 2 kΩ resistors for the flashing divider
-  (only used while flashing through the Nano).
+- **Power:** see [hardware notes](docs/hardware-notes.md#power). Running now: USB charger →
+  USB-C breakout → ESP `5V`/`GND`. In the enclosure (not built yet): USB charger → 2-wire
+  panel USB-C socket → leads soldered under pins 12/11.
+- **Hardware:** for the enclosure, one 2-wire panel USB-C socket per dongle (drawing in
+  `enclosure/vendor/`) and PETG (PLA for the test fit). Optional: 1 kΩ + 2 kΩ resistors
+  for the flashing divider (only used while flashing through the Nano).
 
 ## ESP-IDF on the Mac
 

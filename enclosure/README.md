@@ -24,13 +24,13 @@ takes double-sided tape.
   Dupont housings slide through onto the pins, and their tops stand about 1 mm above the lid. The
   flashing pins (`EN`, `GND`, `3V3` on the left; `TXD0`, `RXD0`, `IO0` on the right) are the six at
   the antenna end (the end away from the jack). `5V` and `GND` are pins 12 and 11 on the left,
-  next to the jack. See [docs/01-flashing.md](../docs/01-flashing.md) for the wiring.
+  next to the jack. See [docs/01-flashing.md](../docs/01-flashing.md) for the wiring, and unplug the USB-C cable while the Nano is connected (never two 5 V sources).
 - **LED window.** A 2.4 × 9.8 mm window over the board's RXD0, TXD0 and POWER LEDs. The LEDs aren't in
   the vendor STEP. Their positions come from the datasheet v1.4 photo, and the window covers
   both where the photo puts them and where the STEP's module edge would put them (the two differ by about 1.1 mm).
 - **Board held without screws.** Supports under both header rows (so pushing on a jumper doesn't
   flex the board), under the jack overhang and under the antenna-end corners. The jack sits in
-  its wall opening. Two lid posts press on the bare antenna-end corners, a lid rib behind the jack stops
+  its wall opening. Two lid posts stop 0.1 mm above the bare antenna-end corners, a lid rib behind the jack stops
   the board sliding out of the front, and the lid's underside is 0.1 mm above the jack.
 - **Lid snap.** A 1.2 mm skirt with a 45° ridge clicks into V-grooves in the walls. The skirt stays
   clear of the socket, the jack and the Dupont housings on the right row.
@@ -114,6 +114,10 @@ cad run check_fit.py
 The print and fit checks are listed in the docstring of `enclosure.py`.
 
 ## Check on the first print (PLA)
+
+0. **Before anything: does the socket power the dongle?** It has only VBUS and GND wires. A
+   USB-C charger switches 5 V on only if the socket has 5.1 kΩ CC resistors inside. That's
+   untested: plug it into your charger and measure 5 V across the leads before soldering.
 
 1. **Socket in the end wall.** The cutout is 5.5 × 12.3 mm and the wall 2.4 mm, both from the
    seller's drawing (latch gap 2.6). Does it snap in and sit firm? Adjust `usb_cut_*` / `end_wall`.

@@ -8,11 +8,13 @@ Wiring for flashing is in the [flashing guide](01-flashing.md).
 |------|--------|--------|
 | Flashing | Computer USB → Nano | Nano `5V` → ESP `5V`, `GND` → `GND` |
 | Running | USB phone charger (5 V, 1 A+) → USB breakout | breakout `5V`/`VBUS` → ESP `5V`, `GND` → `GND` (female-female jumpers, no soldering) |
+| Running, in the [enclosure](../enclosure/README.md) (planned, not built) | USB phone charger → 2-wire panel USB-C socket | red lead → underside of `5V` (left row, pin 12), black → underside of `GND` (pin 11) |
 
 - Never connect both sources at once.
 - Never put 5 V on a `3V3` pin. No reverse-polarity protection, so don't swap 5V/GND.
 - A USB-C breakout needs 5.1 kΩ CC resistors on board, or a USB-C charger won't
-  supply power.
+  supply power. The same goes for the enclosure's 2-wire panel socket: it brings out only
+  VBUS and GND, and whether it has the resistors inside is untested.
 
 ## GPIO0: boot pin and Ethernet clock
 
