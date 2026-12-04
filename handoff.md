@@ -41,14 +41,19 @@ Still open:
 - Seen once after an OTA reboot: `esp.emac: insufficient TX buffer size` (a Wi-Fi →
   Ethernet frame dropped in a burst). Harmless once; if it repeats, raise the EMAC TX
   buffers in `sdkconfig.defaults`.
-- **Enclosure** (designed 2026-12-04, not printed yet): snap-fit PETG case in
+- **Enclosure** (designed 2026-12-04; one PLA test print, see below): snap-fit PETG case in
   [enclosure/](enclosure/README.md), built on the PC with `cad` (build123d). Both cables at
   one end; header pins reachable through lid slots for flashing; LED window; double-sided
   tape. The power wiring changes to a 2-wire panel USB-C socket in the end wall, its leads
   cut to ~20/28 mm and soldered to the **underside** of pin 12 (5V) and pin 11 (GND).
   **Untested:** whether a USB-C charger powers that 2-wire socket at all (it needs 5.1 kΩ
   CC resistors inside, see [hardware notes](docs/hardware-notes.md#power)). Next: try the
-  socket on a charger, then a PLA test print, then work through
+  socket on a charger. **First PLA test print (2026-12-04):** the USB-C opening was too
+  tight for the socket's side clips. A test plate (`enclosure/usb_cutout_test.py`) found
+  13.8 × 5.9 mm, now in the model; not yet printed in a case. After that print you also
+  hollowed the jack support block in `base.step` (T-shaped pocket, 1.0 mm rims); it is in
+  the model now too. Next: print the case again,
+  then work through
   [Check on the first print](enclosure/README.md#check-on-the-first-print-pla).
 
 Next feature, if wanted: the [setup hotspot](#what-comes-after).

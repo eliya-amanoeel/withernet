@@ -50,7 +50,7 @@ Plenty for a heat pump and an energy gateway. See [hardware notes](docs/hardware
 | 6 | Signed firmware updates, admin password per dongle | done |
 | 7 | `/status.json` without login, so Home Assistant's polling sends no password (HL-122) | done |
 | 8 | Status page facelift, tab icon per dongle | done |
-| 9 | [3D-printed enclosure](enclosure/README.md) | designed, not printed |
+| 9 | [3D-printed enclosure](enclosure/README.md) | first PLA test print done, USB-C opening fixed; reprint next |
 
 Future feature: a setup hotspot for changing the Wi-Fi without a wired flash (see
 [handoff](handoff.md#what-comes-after)).
