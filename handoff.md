@@ -1,6 +1,6 @@
 # Hand-off
 
-_Last updated: 2026-11-25, on the Mac._
+_Last updated: 2026-12-04, on the PC (enclosure)._
 
 ## Where we are
 
@@ -40,6 +40,13 @@ Still open:
 - Seen once after an OTA reboot: `esp.emac: insufficient TX buffer size` (a Wi-Fi →
   Ethernet frame dropped in a burst). Harmless once; if it repeats, raise the EMAC TX
   buffers in `sdkconfig.defaults`.
+- **Enclosure** (designed 2026-12-04, not printed yet): snap-fit PETG case in
+  [enclosure/](enclosure/README.md), built on the PC with `cad` (build123d). Both cables at
+  one end; header pins reachable through lid slots for flashing; LED window; double-sided
+  tape. The power wiring changes to a 2-wire panel USB-C socket in the end wall, its leads
+  cut to ~20/28 mm and soldered to the **underside** of pin 12 (5V) and pin 11 (GND). Next:
+  a PLA test print, then work through
+  [Check on the first print](enclosure/README.md#check-on-the-first-print-pla).
 
 Next feature, if wanted: the [setup hotspot](#what-comes-after).
 

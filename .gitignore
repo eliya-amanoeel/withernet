@@ -15,3 +15,8 @@ sdkconfig.*
 *.pem
 *.key
 signing-key*
+
+# Enclosure: derived vendor geometry and Python caches
+enclosure/vendor/*.xbf
+enclosure/vendor/wt32-eth01.step
+__pycache__/

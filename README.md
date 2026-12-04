@@ -60,6 +60,7 @@ docs/                      guides, in the order you need them
 firmware/bridge/           the bridge firmware (ESP-IDF 5.3.1, MAC cloning), built with idf.py
 tools/usb-serial-bridge/   turns the Nano into a USB-serial adapter for flashing
 tools/build-signed.sh      builds a dongle's firmware and signs it for a Wi-Fi update
+enclosure/                 3D-printed case (build123d via `cad`), see enclosure/README.md
 ```
 
 ## Prerequisites
