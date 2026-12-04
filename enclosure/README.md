@@ -71,7 +71,8 @@ corner radius.
 | Plate | textured PEI | textured PEI |
 
 0.4 mm nozzle, 0.2 mm layers, PETG. Three walls; 15–20 % infill. `export/withernet-nibe.3mf` and
-`export/withernet-checkwatt.3mf` each hold one dongle's base, lid and label on one plate.
+`export/withernet-checkwatt.3mf` each hold one dongle's base, lid and label on one plate;
+`export/withernet-base-and-both-lids.3mf` holds one base and both lids with their labels.
 
 **Label colour (AMS):** the lid and its label are two objects in the 3MF, in place. When Bambu
 Studio asks whether to load them as one object with several parts, say **yes**, then give the
@@ -99,7 +100,7 @@ Leads: 1.14 mm apart, 0.6 mm above the floor, 0.88 mm from the other lead's join
 the pin tails.
 
 **Exported volumes match the model**: base 11,468 mm³ (model, STEP; 3MF mesh 11,466); each lid
-with its label 4,678 mm³ (model, STEP, 3MF); each plate 3MF 16,144 = base + lid + label.
+with its label 4,678 mm³ (model, STEP, 3MF); each plate 3MF 16,144 = base + lid + label; the both-lids plate 20,822 = base + 2 × 4,678.
 
 ## Files
 
@@ -111,11 +112,13 @@ export/lid-nibe.step  .3mf       Nibe lid + label inlay, print orientation
 export/lid-checkwatt.step  .3mf  Checkwatt lid + label inlay, print orientation
 export/withernet-nibe.3mf        base + Nibe lid + label on one plate
 export/withernet-checkwatt.3mf   base + Checkwatt lid + label on one plate
+export/withernet-base-and-both-lids.3mf   one base + both lids and labels on one plate
 usb_cutout_test.py        test plate for the USB-C opening (8 sizes)
 export/usb-cutout-test.step  .3mf
 export/withernet-assembly.step   case, board, socket, leads, joints, LEDs, each named
 renders/closed.png  open.png  port-side.png  layout-left.png  usb-cutout-test.png
 renders/lid-nibe.png  lid-checkwatt.png   lids from below, as printed
+renders/exploded.png  open-top.png        all parts pulled apart; inside with the lid off
 vendor/                   vendor files (the .xbf conversions are git-ignored)
 ```
 

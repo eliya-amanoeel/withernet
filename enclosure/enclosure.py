@@ -14,6 +14,8 @@ Models (run `cad run enclosure.py` from this folder; each prints its id):
                  -> export/lid-checkwatt.step, export/lid-checkwatt.3mf
     plate_nibe   base + Nibe lid + label on one 256 x 256 plate -> export/withernet-nibe.3mf
     plate_checkwatt  the same for the Checkwatt -> export/withernet-checkwatt.3mf
+    plate_both_lids  one base and both lids with their labels
+                 -> export/withernet-base-and-both-lids.3mf
 
 Ids are stable (uuid5 of this file's path and the function name), on this computer:
 
@@ -471,6 +473,15 @@ def plate_checkwatt():
     return _plate("checkwatt")
 
 
+@threemf("export/withernet-base-and-both-lids.3mf")
+def plate_both_lids():
+    """One base and both lids (with their labels) on one plate, 45 mm apart."""
+    parts = [named(bd.Pos(-45, 0, 0) * _base_print(), "case-base", "#2f6f8f")]
+    for x, dongle in ((0, "nibe"), (45, "checkwatt")):
+        parts += [named(bd.Pos(x, 0, 0) * part, part.label, part.color) for part in _lid_print(dongle)]
+    return bd.Compound(children=parts, label="withernet-base-and-both-lids")
+
+
 if __name__ == "__main__":
     layout()
     assembly()
@@ -479,3 +490,4 @@ if __name__ == "__main__":
     lid_checkwatt()
     plate_nibe()
     plate_checkwatt()
+    plate_both_lids()
