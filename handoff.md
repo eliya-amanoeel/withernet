@@ -51,8 +51,8 @@ Still open:
   socket on a charger. **First PLA test print (2026-12-04):** the USB-C opening was too
   tight for the socket's side clips. A test plate (`enclosure/usb_cutout_test.py`) found
   13.8 × 5.9 mm, now in the model; not yet printed in a case. After that print you also
-  hollowed the jack support block in `base.step` (T-shaped pocket, 1.0 mm rims); it is in
-  the model now too. Then one lid per dongle: "withernet" plus "nibe" / "checkwatt" as a
+  hollowed the jack support block in `base.step`, and later removed it altogether: the jack
+  now rests only on its opening in the end wall. That is in the model now too. Then one lid per dongle: "withernet" plus "nibe" / "checkwatt" as a
   flush label inlay for a second filament (no engraving). The label fails the print
   check's 0.8 mm wall floor in its first 0.6 mm only; accepted. Next: print the case again,
   then work through

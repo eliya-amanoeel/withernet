@@ -29,14 +29,12 @@ takes double-sided tape.
   the vendor STEP. Their positions come from the datasheet v1.4 photo, and the window covers
   both where the photo puts them and where the STEP's module edge would put them (the two differ by about 1.1 mm).
 - **Board held without screws.** Supports under both header rows (so pushing on a jumper doesn't
-  flex the board), under the jack overhang and under the antenna-end corners. The jack sits in
-  its wall opening. Two lid posts stop 0.1 mm above the bare antenna-end corners, a lid rib behind the jack stops
+  flex the board) and under the antenna-end corners. The jack rests on the bottom of its
+  opening in the end wall. Two lid posts stop 0.1 mm above the bare antenna-end corners, a lid rib behind the jack stops
   the board sliding out of the front, and the lid's underside is 0.1 mm above the jack.
-- **Jack support pocket.** The block under the jack's front is hollow from the floor up to the
-  jack bottom, so only a rim carries the jack: 1.0 mm at the sides and back, and in front a
-  0.4 mm slot 0.25 mm wider per side, behind a 1.0 mm front wall. It was cut by hand in
-  `base.step` after the first PLA test print and taken into the model unchanged
-  (`jack_rim_side`, `jack_rim_end`, `jack_slot_depth`, `jack_slot_widen`).
+- **No block under the jack.** The first design had a support block under the jack, inside
+  the end wall. After the first PLA test print it was hollowed by hand in `base.step`, then
+  removed altogether. The model follows that edit exactly.
 - **Lid snap.** A 1.2 mm skirt with a 45° ridge clicks into V-grooves in the walls. The skirt stays
   clear of the socket, the jack and the Dupont housings on the right row.
 - **Label, in a second colour.** "withernet" (letters 8 mm tall) with the dongle's name under it
@@ -59,7 +57,7 @@ takes double-sided tape.
 All measured values are named constants in `enclosure.py`, each with where it came from.
 Adjustable ones are `model.param(...)`: wall, end wall (2.4, the socket's panel), lid thickness and
 clearance, snap depth, board/jack/socket clearances, pin slot width, space under the board,
-label size/depth/tracking, name size and line gap, jack pocket rims, wire OD and bend radius,
+label size/depth/tracking, name size and line gap, wire OD and bend radius,
 corner radius.
 
 ## Print settings (Bambu Lab X1C)
@@ -86,8 +84,8 @@ shrinks the first layer, and the narrowest label strokes are about 0.5 mm.
 
 | Part | Result | What is left |
 |---|---|---|
-| base (model) | **OK**, 2 warnings | The 2 warnings are the jack pocket's 0.4 mm front slot (gap guideline 0.762 mm), kept as designed. No overhang under 45°. The only flat downward face is the top of the USB-C opening, a 4.3 mm bridge. The check's "support ~139 mm³" is its column-fill estimate under that bridge. |
-| base (3MF mesh) | OK, 2 warnings | The same 0.4 mm slot, and the mesh reads the same opening top as a 5.2 mm bridge (5 mm guideline). PETG bridges it; making it steeper would cut the opening through the wall top. |
+| base (model) | **OK**, no warnings | No overhang under 45°. The only flat downward face is the top of the USB-C opening, a 4.3 mm bridge. The check's "support ~139 mm³" is its column-fill estimate under that bridge. |
+| base (3MF mesh) | OK, 1 warning | The mesh reads the same opening top as a 5.2 mm bridge (5 mm guideline). PETG bridges it; making it steeper would cut the opening through the wall top. |
 | lid + label (model) | **FAILED on the label only**: nibe 28 errors, checkwatt 65 | Every error is a wall under 0.8 mm (thinnest 0.45 mm), and every flagged face lies within the label's 0.6 mm (checked face by face): thin letter strokes, and the lid's slivers between letters. Accepted (choice 1, 2026-12-04): the X1C prints these as single lines in the first layers, and 0.8 mm is the check tool's own floor, not a published rule. The rest of the lid passes; no overhang under 45°, no support. |
 | lid (3MF mesh), plates | FAILED, same cause | The mesh check also reports about 85 mm² of overhang and a 0 mm wall: lid and label are separate touching shells there, so it sees the pocket's ceiling (resting on the label) as an overhang. The exact model shows 0 mm². |
 
@@ -99,8 +97,8 @@ vendor's WT32 model (header pins, jack pins, parts sunk into its PCB, and the mi
 Leads: 1.14 mm apart, 0.6 mm above the floor, 0.88 mm from the other lead's joint, 1.04 mm from
 the pin tails.
 
-**Exported volumes match the model**: base 11,468 mm³ (model, STEP; 3MF mesh 11,466); each lid
-with its label 4,678 mm³ (model, STEP, 3MF); each plate 3MF 16,144 = base + lid + label; the both-lids plate 20,822 = base + 2 × 4,678.
+**Exported volumes match the model**: base 11,452 mm³ (model, STEP; 3MF mesh 11,450); each lid
+with its label 4,678 mm³ (model, STEP, 3MF); each plate 3MF 16,128 = base + lid + label; the both-lids plate 20,806 = base + 2 × 4,678 (3MF mesh volumes).
 
 ## Files
 

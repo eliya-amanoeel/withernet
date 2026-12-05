@@ -61,10 +61,6 @@ BOARD_GAP = model.param("board_clearance", 0.4, min=0.1, max=1.0)  # PCB edge to
 RJ45_GAP = model.param("rj45_clearance", 0.25, min=0.1, max=0.6)   # jack to its wall opening, per side
 USB_CUT_X = model.param("usb_cut_width", 5.9, min=5.2, max=7.0)    # PLA test plate 2026-12-04: 13.8 x 5.9 fits
 USB_CUT_Z = model.param("usb_cut_height", 13.8, min=12.0, max=15.0)  # (usb_cutout_test.py); the clips need it
-JACK_RIM_SIDE = model.param("jack_rim_side", 1.0, min=0.4, max=3.0)    # jack support pocket: side rims
-JACK_RIM_END = model.param("jack_rim_end", 1.0, min=0.4, max=3.0)      # front wall and back rim
-JACK_SLOT_DEPTH = model.param("jack_slot_depth", 0.4, min=0.0, max=2.0)  # front slot of the pocket
-JACK_SLOT_WIDEN = model.param("jack_slot_widen", 0.25, min=0.0, max=0.9)  # slot wider than pocket, per side
 PIN_SLOT = model.param("pin_slot_width", 2.9, min=2.6, max=3.4)    # Dupont housing 2.54 + clearance
 UNDER = model.param("under_board", 3.5, min=2.5, max=6.0)          # floor to PCB bottom (leads, joints)
 FONT = "Verdana"                # Arial's pointed "w" leaves sub-0.8 mm walls
@@ -289,9 +285,10 @@ def base_part():
     cut = bd.extrude(bd.Plane.XZ * octagon, amount=-(END_WALL + 2))
     shell -= bd.Pos(USB_X, OUT_Y[0] - 1, USB_Z) * cut
 
-    # Board supports, all ending on the PCB bottom (z 0) or the jack bottom (z 1.55).
+    # Board supports, all ending on the PCB bottom (z 0). No block under the jack: it rests on
+    # its opening in the end wall (the hand-made pocket, then the whole block, was removed in
+    # base.step after PLA test prints, 2026-12-04, and the model follows).
     supports = [
-        box(RJ_X[0], RJ_X[1], IN_Y[0], PCB_Y[0] - 0.1, FLOOR_Z, RJ_Z[0]),   # under the jack overhang; stops the PCB end
         box(ROW_X[0] + 1.3, ROW_X[0] + 3.3, -14.0, 14.0, FLOOR_Z, 0.0),    # beside the left row's tails
         box(ROW_X[1] - 3.5, ROW_X[1] - 1.5, -14.0, 14.0, FLOOR_Z, 0.0),    # beside the right row's tails
         box(-11.6, -8.6, 17.5, 23.5, FLOOR_Z, 0.0),                        # antenna-end corners
@@ -299,18 +296,6 @@ def base_part():
     ]
     for s in supports:
         shell += s
-
-    # Pocket in the jack support (cut by hand in base.step after the first PLA test print,
-    # 2026-12-04, and taken into the model as it was). T-shaped in plan, from the floor up to
-    # the jack bottom: a main pocket leaving JACK_RIM_SIDE at the sides and JACK_RIM_END at the
-    # back (towards the PCB end), and in front of it a JACK_SLOT_DEPTH slot JACK_SLOT_WIDEN
-    # wider on each side, which leaves JACK_RIM_END of wall behind the outer face.
-    slot_y0 = OUT_Y[0] + JACK_RIM_END
-    main_y0 = slot_y0 + JACK_SLOT_DEPTH
-    shell -= box(RJ_X[0] + JACK_RIM_SIDE, RJ_X[1] - JACK_RIM_SIDE,
-                 main_y0, PCB_Y[0] - 0.1 - JACK_RIM_END, FLOOR_Z, RJ_Z[0])
-    shell -= box(RJ_X[0] + JACK_RIM_SIDE - JACK_SLOT_WIDEN, RJ_X[1] - JACK_RIM_SIDE + JACK_SLOT_WIDEN,
-                 slot_y0, main_y0, FLOOR_Z, RJ_Z[0])
 
     # Snap grooves (45-degree V) in the walls the lid skirt clips into.
     groove = SNAP + 0.1
